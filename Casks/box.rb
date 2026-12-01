@@ -2,10 +2,10 @@ cask "box" do
   arch arm: "aarch64", intel: "x86_64"
   os macos: "apple-darwin", linux: "unknown-linux-gnu"
 
-  version "0.3.1"
-  sha256 arm:          "64e8668f0867f268127192cad1f5524575c24d9d6bb130ebe0b54dedda145a73",
-         arm64_linux:  "741d7f33db01e77974dd8c93c724de737e57b39b82fa03344933527e7e2b06d5",
-         x86_64_linux: "bb7dbc4d628b08838331ce63670fafb3b3f4fa8df6693309c47b1bea6095bdd9"
+  version "0.3.3"
+  sha256 arm:          "369010f5f64646e79dd534f8c2c41df98bb8bbd58d25e18da49b749fe9255d6b",
+         arm64_linux:  "98fbaab4a44e5568c8f29227c8a100a8b2df2b8c51566f919f6161423d8d3734",
+         x86_64_linux: "7255cf6131313601c06b6c68d97677f951895a42fb5114605873ef9ca0d08a69"
 
   on_macos do
     depends_on arch: :arm64
