@@ -22,8 +22,19 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: "1"
 
 jobs:
+  style:
+    name: Style
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        with:
+          token: ${{ github.token }}
+      - name: Style
+        run: brew style strands-agents/tap
+
   syntax:
-    name: Style and audit
+    name: Audit, checksums and livecheck
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -31,9 +42,6 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
         with:
           token: ${{ github.token }}
-
-      - name: Style
-        run: brew style strands-agents/tap
 
       # Without --os=all, audit on Linux skips every cask that has depends_on macos.
       - name: Audit
@@ -74,8 +82,20 @@ jobs:
       - name: Install
         run: brew install --cask strands-agents/tap/box
 
+      - name: Reinstall
+        run: brew reinstall --cask strands-agents/tap/box
+
       - name: Test
         run: .github/tests/box.sh
+
+      # stapler validate contacts Apple. Keep that check out of the offline install test.
+      - name: Validate the disk image ticket with Apple
+        if: runner.os == 'macOS'
+        run: |
+          image=$(brew --cache --cask strands-agents/tap/box)
+          case "$image" in
+            *.dmg) /usr/bin/xcrun stapler validate "$image" ;;
+          esac
 
       - name: Uninstall
         run: |
@@ -87,7 +107,7 @@ jobs:
   gate:
     name: CI Gate
     if: always()
-    needs: [syntax, box]
+    needs: [style, syntax, box]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
